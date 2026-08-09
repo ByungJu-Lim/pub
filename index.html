@@ -3,23 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AITOP 개발 계획 — 에이전트는 제안하고, workflow는 확정한다</title>
-<meta name="description" content="AITOP 개발 계획 발표자료: 에이전트 개발 대원칙과 큰 그림 아키텍처" />
+<title>AITOP 개발 계획 — 판단은 에이전트, 확정은 workflow</title>
+<meta name="description" content="AITOP 개발 계획 발표자료: 에이전트 개발 대원칙, 경계 설계, 아키텍처, 로드맵" />
 <style>
   :root{
-    --bg:#0b0d12; --panel:#12151c; --panel-2:#171b24; --ink:#e8ecf4; --ink-dim:#a7b0c2;
-    --accent:#5b8cff; --accent-2:#8b6bff; --line:#232838; --agent:#5b8cff; --workflow:#39c98f;
-    --code-bg:#0d1017;
+    --bg:#0a0e17; --panel:#101726; --panel-2:#141d30; --ink:#eef2f8; --ink-dim:#8b98b4;
+    --line:#1f2a40; --kicker:#5c6c8c;
+    --c-blue:#4c6ef5; --c-purple:#8b6bea; --c-teal:#16b8a6; --c-gold:#d9a441; --c-red:#c1485a;
+    --agent:#16b8a6; --workflow:#d9a441;
   }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f6fb; --panel:#ffffff; --panel-2:#eef1f8; --ink:#1c2130; --ink-dim:#5b6377;
-      --line:#dde2ee; --code-bg:#eef1f8; }
-  }
-  :root[data-theme="light"]{ --bg:#f4f6fb; --panel:#ffffff; --panel-2:#eef1f8; --ink:#1c2130; --ink-dim:#5b6377;
-    --line:#dde2ee; --code-bg:#eef1f8; }
-  :root[data-theme="dark"]{ --bg:#0b0d12; --panel:#12151c; --panel-2:#171b24; --ink:#e8ecf4; --ink-dim:#a7b0c2;
-    --line:#232838; --code-bg:#0d1017; }
-
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{
@@ -27,84 +19,109 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Pretendard,sans-serif;
     overflow:hidden;
   }
-
   .deck{ position:relative; width:100%; height:100vh; }
-
   .slide{
     position:absolute; inset:0; display:none; flex-direction:column;
-    padding:6vh 8vw 8vh; overflow-y:auto;
+    padding:5vh 6vw 8vh; overflow-y:auto;
   }
   .slide.active{ display:flex; animation:fade .35s ease; }
   @keyframes fade{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
 
-  .kicker{
-    font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim);
-    margin-bottom:.8rem; font-weight:600;
+  .topline{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .kicker{ font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--kicker); font-weight:700; }
+  .pagenum{
+    width:1.9rem; height:1.9rem; border-radius:50%; border:1px solid var(--line); color:var(--ink-dim);
+    display:flex; align-items:center; justify-content:center; font-size:.8rem; font-variant-numeric:tabular-nums;
   }
-  .kicker .n{ color:var(--accent); }
 
-  h1{ font-size:clamp(1.6rem,3.4vw,2.6rem); line-height:1.25; margin:0 0 1rem; letter-spacing:-.01em; }
-  h1 .hl{ color:var(--accent); }
-  .lede{ font-size:clamp(1rem,1.6vw,1.25rem); color:var(--ink-dim); margin:0 0 2rem; max-width:60ch; line-height:1.6; }
+  h1{ font-size:clamp(1.5rem,3vw,2.3rem); line-height:1.3; margin:0 0 .6rem; letter-spacing:-.01em; font-weight:800; }
+  .lede{ font-size:clamp(.95rem,1.4vw,1.1rem); color:var(--ink-dim); margin:0 0 1.6rem; max-width:70ch; line-height:1.6; }
 
-  .grid{ display:grid; gap:1rem; }
-  .grid.cols-2{ grid-template-columns:1fr 1fr; }
+  .grid{ display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); }
+  .grid.two{ grid-template-columns:1fr 1fr; }
+  .grid.three{ grid-template-columns:repeat(3,1fr); }
 
-  .card{
-    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.3rem;
+  .ncard{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem;
+    border-top:3px solid var(--card-accent, var(--c-blue));
   }
-  .card h3{ margin:0 0 .5rem; font-size:1rem; }
-  .card p{ margin:0; color:var(--ink-dim); font-size:.92rem; line-height:1.55; }
+  .ncard .badge{
+    display:inline-flex; align-items:center; justify-content:center; width:1.7rem; height:1.7rem; border-radius:8px;
+    background:color-mix(in srgb, var(--card-accent, var(--c-blue)) 22%, transparent);
+    color:var(--card-accent, var(--c-blue)); font-weight:800; font-size:.78rem; margin-bottom:.6rem;
+  }
+  .ncard h3{ margin:0 0 .35rem; font-size:.98rem; }
+  .ncard p{ margin:0; color:var(--ink-dim); font-size:.85rem; line-height:1.5; }
 
-  .boundary{ display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:.5rem; }
-  .col{ border-radius:16px; padding:1.3rem 1.4rem; border:1px solid var(--line); }
-  .col.agent{ background:linear-gradient(180deg, color-mix(in srgb, var(--agent) 10%, var(--panel)), var(--panel)); border-color:color-mix(in srgb, var(--agent) 35%, var(--line)); }
-  .col.workflow{ background:linear-gradient(180deg, color-mix(in srgb, var(--workflow) 10%, var(--panel)), var(--panel)); border-color:color-mix(in srgb, var(--workflow) 35%, var(--line)); }
-  .col h3{ margin:0 0 .8rem; font-size:1.05rem; display:flex; align-items:center; gap:.5rem; }
-  .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
-  .dot.agent{ background:var(--agent); }
-  .dot.workflow{ background:var(--workflow); }
-  .col ul{ margin:0; padding-left:1.1rem; color:var(--ink-dim); font-size:.9rem; line-height:1.65; }
-  .col li{ margin-bottom:.5rem; }
-  .col li b{ color:var(--ink); }
+  .a-blue{ --card-accent:var(--c-blue); }
+  .a-purple{ --card-accent:var(--c-purple); }
+  .a-teal{ --card-accent:var(--c-teal); }
+  .a-gold{ --card-accent:var(--c-gold); }
+  .a-red{ --card-accent:var(--c-red); }
 
-  table{ border-collapse:collapse; width:100%; font-size:.9rem; }
-  th,td{ text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--line); vertical-align:top; }
-  th{ color:var(--ink-dim); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  .zone{ border-radius:16px; padding:1.1rem 1.2rem; border:1px solid var(--line); background:var(--panel); }
+  .zone-teal{ border-top:3px solid var(--c-teal); }
+  .zone-gold{ border-top:3px solid var(--c-gold); }
+  .zone-label{ font-weight:800; font-size:.85rem; margin-bottom:.5rem; }
+  .zone-label.teal{ color:var(--c-teal); }
+  .zone-label.gold{ color:var(--c-gold); }
+  .zone h4{ margin:0 0 .3rem; font-size:1.05rem; }
+  .zone p{ margin:0; color:var(--ink-dim); font-size:.88rem; line-height:1.55; }
+
+  .compare2{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  .flow{ display:flex; flex-direction:column; align-items:center; gap:.5rem; margin-top:.3rem; }
+  .flow-headers{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; width:100%; max-width:640px; margin-bottom:.4rem; }
+  .flow-node{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.55rem 1rem;
+    font-size:.88rem; text-align:center; min-width:220px;
+  }
+  .flow-node.agent{ border-color:color-mix(in srgb, var(--c-teal) 45%, var(--line)); color:var(--ink); }
+  .flow-node.workflow{ border-color:color-mix(in srgb, var(--c-gold) 45%, var(--line)); color:var(--ink); }
+  .flow-arrow{ color:var(--ink-dim); font-size:.85rem; }
+  .flow-branch{ display:flex; gap:1rem; }
+  .flow-branch .flow-node.fail{ border-color:color-mix(in srgb, var(--c-red) 45%, var(--line)); }
+  .flow-branch .flow-node.pass{ border-color:color-mix(in srgb, var(--c-teal) 45%, var(--line)); }
+
+  .steps4{ display:grid; grid-template-columns:repeat(4,1fr); gap:.9rem; margin-top:.4rem; }
+  .steps4 .ncard{ text-align:left; }
+  .steps4 .step-n{ font-size:.75rem; font-weight:800; color:var(--card-accent); margin-bottom:.4rem; }
+
+  .agentbuild{ display:grid; grid-template-columns:repeat(3,1fr); gap:.9rem; margin-bottom:.9rem; }
+  .agentbuild .ncard h3{ font-size:.95rem; }
+
+  .infopanel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem; margin-bottom:.8rem; }
+  .infopanel h4{ margin:0 0 .5rem; font-size:.95rem; color:var(--ink); }
+  .infopanel ul{ margin:0; padding-left:1.1rem; color:var(--ink-dim); font-size:.86rem; line-height:1.6; }
+  .infopanel code{ background:var(--panel-2); padding:.1rem .35rem; border-radius:5px; font-size:.82rem; color:var(--c-teal); }
+
+  .deliv-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:.7rem; margin-bottom:.9rem; }
+  .deliv-item{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem;
+    font-size:.85rem; text-align:center; color:var(--ink);
+  }
+  .mvp-list{ columns:2; column-gap:1.5rem; }
+  .mvp-list li{ margin-bottom:.4rem; break-inside:avoid; }
+
+  .bottombar{
+    margin-top:auto; padding-top:1rem;
+  }
+  .bottombar .inner{
+    border:1px solid var(--line); border-top:2px solid var(--c-gold); border-radius:12px;
+    padding:.8rem 1.2rem; background:var(--panel); text-align:center; color:var(--ink);
+    font-size:.92rem; font-weight:600;
+  }
+
+  .final{ font-size:clamp(1.2rem,2.2vw,1.6rem); font-weight:800; line-height:1.5; max-width:44ch; margin:1rem 0; }
+  .final .teal{ color:var(--c-teal); }
+  .final .gold{ color:var(--c-gold); }
+
+  table{ border-collapse:collapse; width:100%; font-size:.88rem; }
+  th,td{ text-align:left; padding:.55rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ color:var(--ink-dim); font-weight:600; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; }
   td{ color:var(--ink); line-height:1.5; }
   td.dim{ color:var(--ink-dim); }
 
-  .quote{
-    border-left:3px solid var(--accent); padding:.2rem 0 .2rem 1.1rem; color:var(--ink-dim);
-    font-size:1.05rem; font-style:italic; margin:1rem 0;
-  }
-
-  .flow{
-    background:var(--code-bg); border:1px solid var(--line); border-radius:14px; padding:1.2rem 1.4rem;
-    font-family:"SFMono-Regular",Consolas,Menlo,monospace; font-size:.85rem; line-height:1.9; color:var(--ink-dim);
-    white-space:pre-wrap;
-  }
-  .flow .agent-tag{ color:var(--agent); font-weight:700; }
-  .flow .workflow-tag{ color:var(--workflow); font-weight:700; }
-
-  .steps{ display:flex; flex-direction:column; gap:.6rem; margin-top:.5rem; }
-  .step{ display:flex; gap:1rem; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:.9rem 1.1rem; }
-  .step .num{ flex:0 0 auto; width:1.8rem; height:1.8rem; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.85rem; font-weight:700; }
-  .step .txt b{ display:block; margin-bottom:.15rem; }
-  .step .txt span{ color:var(--ink-dim); font-size:.88rem; }
-
-  .final{ font-size:clamp(1.3rem,2.4vw,1.8rem); font-weight:700; line-height:1.5; max-width:38ch; }
-  .final .hl{ color:var(--accent); }
-
-  .badge{ display:inline-block; padding:.2rem .6rem; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.03em; }
-  .badge.agent{ background:color-mix(in srgb, var(--agent) 20%, transparent); color:var(--agent); }
-  .badge.workflow{ background:color-mix(in srgb, var(--workflow) 20%, transparent); color:var(--workflow); }
-
-  .refs{ margin-top:2rem; font-size:.85rem; color:var(--ink-dim); }
-  .refs a{ color:var(--accent); text-decoration:none; }
-  .refs a:hover{ text-decoration:underline; }
-
-  /* nav */
   .nav{
     position:fixed; bottom:0; left:0; right:0; height:56px; display:flex; align-items:center;
     justify-content:space-between; padding:0 1.4rem; background:linear-gradient(0deg, var(--bg) 60%, transparent);
@@ -115,160 +132,262 @@
     background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:10px;
     padding:.5rem .8rem; cursor:pointer; font-size:.9rem; user-select:none;
   }
-  .navbtn:hover{ border-color:var(--accent); color:var(--accent); }
+  .navbtn:hover{ border-color:var(--c-gold); color:var(--c-gold); }
   .dots{ display:flex; gap:.4rem; }
   .pdot{ width:7px; height:7px; border-radius:50%; background:var(--line); cursor:pointer; }
-  .pdot.on{ background:var(--accent); width:18px; border-radius:5px; transition:.2s; }
-  .progress{ position:fixed; top:0; left:0; height:3px; background:var(--accent); z-index:30; transition:width .3s ease; }
+  .pdot.on{ background:var(--c-gold); width:18px; border-radius:5px; transition:.2s; }
+  .progress{ position:fixed; top:0; left:0; height:3px; background:var(--c-gold); z-index:30; transition:width .3s ease; }
   .counter{ color:var(--ink-dim); font-size:.82rem; font-variant-numeric:tabular-nums; }
 
-  @media (max-width:760px){
-    .boundary, .grid.cols-2{ grid-template-columns:1fr; }
-    .slide{ padding:8vh 6vw 10vh; }
+  @media (max-width:900px){
+    .grid.two, .grid.three, .compare2, .flow-headers, .steps4, .agentbuild, .deliv-grid{ grid-template-columns:1fr 1fr; }
+    .mvp-list{ columns:1; }
   }
-  @media print{
-    .nav, .progress{ display:none; }
-    .slide{ position:relative; display:flex !important; page-break-after:always; height:auto; min-height:100vh; }
+  @media (max-width:600px){
+    .grid.two, .grid.three, .compare2, .flow-headers, .steps4, .agentbuild, .deliv-grid{ grid-template-columns:1fr; }
+    .slide{ padding:6vh 5vw 10vh; }
+    .flow-branch{ flex-direction:column; }
   }
 </style>
 </head>
 <body>
 
 <div class="progress" id="progress"></div>
-
 <div class="deck" id="deck">
 
-  <section class="slide active" data-title="AITOP 개발 목표">
-    <div class="kicker"><span class="n">01</span> · AITOP 개발 목표</div>
-    <h1>판단은 <span class="hl">에이전트</span>, 확정은 <span class="hl">workflow</span><br/>AI 기반 산업용 열공정 설계 플랫폼</h1>
-    <p class="lede">AITOP은 기존 열설계 코드를 자동화하는 도구가 아니라, 공정 구성·설비 용량·제어전략을 함께 탐색하고 검증하는 설계 플랫폼이다.</p>
-    <div class="grid cols-2">
-      <div class="card">
-        <h3>산업용 열공급 시스템의 특성</h3>
-        <p>설비 조합, 온도 레벨, 부하 패턴, 에너지 가격에 따라 최적안이 달라진다. 정답이 하나로 고정되지 않는다.</p>
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="topline"><div class="kicker">01 &nbsp;DEVELOPMENT GOAL</div><div class="pagenum">1</div></div>
+    <h1>AITOP 개발 목표</h1>
+    <p class="lede">판단은 에이전트, 확정은 workflow</p>
+
+    <div class="grid two" style="margin-bottom:1.4rem;">
+      <div class="zone">
+        <h4 style="color:var(--c-teal);">AITOP</h4>
+        <p>AI 기반 산업용 열공정 설계 플랫폼</p>
+        <ul style="margin:.6rem 0 0; padding-left:1.1rem; color:var(--ink-dim); font-size:.86rem; line-height:1.6;">
+          <li>공정 구성, 설비 용량, 제어전략을 함께 탐색</li>
+          <li>판단 작업과 틀리면 안 되는 작업을 명확히 분리</li>
+          <li>기존 열설계 코드 자동화가 아니라 검증 가능한 설계공간 탐색</li>
+        </ul>
       </div>
-      <div class="card">
-        <h3>최적안을 찾는 두 가지 작업</h3>
-        <p><b style="color:var(--agent)">판단이 필요한 작업</b> — 어떤 조합을 탐색할지, 결과를 어떻게 설명할지<br/>
-        <b style="color:var(--workflow)">틀리면 안 되는 작업</b> — 열수지·경제성 계산, 안전기준 충족 여부</p>
+      <div class="compare2">
+        <div class="zone zone-teal">
+          <div class="zone-label teal">판단 · Agent</div>
+          <p>무엇을 탐색할지, 어떻게 설명할지</p>
+        </div>
+        <div class="zone zone-gold">
+          <div class="zone-label gold">확정 · Workflow</div>
+          <p>계산 · 검증 · 안전승인 · 기록</p>
+        </div>
       </div>
     </div>
-    <p class="lede" style="margin-top:1.4rem;">AITOP 개발의 첫 번째 목표는 이 두 작업을 <b>명확히 나누는 시스템</b>을 만드는 것이다.</p>
+
+    <div class="bottombar"><div class="inner">AITOP은 제안과 검증을 분리해 더 넓은 설계공간을 신뢰성 있게 탐색한다.</div></div>
   </section>
 
-  <section class="slide" data-title="왜 지금 에이전트가 필요한가">
-    <div class="kicker"><span class="n">02</span> · 왜 지금 에이전트가 필요한가</div>
-    <h1>고정 공정과 고정 규칙만으로는<br/>최적 설계를 <span class="hl">탐색할 수 없다</span></h1>
-    <p class="lede">기존 코드는 도메인 지식을 담고 있지만, 새로운 조합·제어전략을 탐색하는 구조는 아니다.</p>
-    <div class="steps">
-      <div class="step"><div class="num">1</div><div class="txt"><b>기존 코드는 baseline</b><span>SoHProTES 코드는 도메인 지식과 baseline으로는 유효하지만, 설비 배치·제어 방식이 코드 구조에 고정돼 있어 새로운 조합을 시도하기 어렵다.</span></div></div>
-      <div class="step"><div class="num">2</div><div class="txt"><b>통합적 판단의 부재</b><span>부하, 일사, 요금, 설비 성능처럼 시간에 따라 변하는 조건을 통합적으로 판단하지 못한다.</span></div></div>
-      <div class="step"><div class="num">3</div><div class="txt"><b>필요한 건 "더 많은 규칙"이 아니다</b><span>규칙으로 미리 다 정의할 수 없는 부분을 판단할 주체가 필요하다 — 이것이 에이전트가 필요한 이유다.</span></div></div>
+  <!-- 2 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">02 &nbsp;PROBLEM</div><div class="pagenum">2</div></div>
+    <h1>왜 지금 에이전트가 필요한가</h1>
+    <p class="lede">고정 공정과 고정 규칙만으로는 최적 설계를 탐색할 수 없다</p>
+
+    <div class="grid three" style="margin-bottom:1.4rem;">
+      <div class="zone">
+        <div class="zone-label" style="color:var(--c-purple);">기존 코드 · SoHProTES</div>
+        <p>SoHProTES는 도메인 지식과 baseline으로 유효하지만 구조가 고정적이다.<br/>설비 배치와 제어 방식이 코드 구조에 묶이면 새로운 조합을 시도하기 어렵다.</p>
+      </div>
+      <div class="zone" style="border-top:3px solid var(--c-red);">
+        <div class="zone-label" style="color:var(--c-red);">GAP</div>
+        <p>규칙으로 미리 정의하기 어려운 탐색 영역.<br/>부하, 일사, 요금, 설비 성능처럼 시간에 따라 변하는 조건을 통합 판단해야 한다.</p>
+      </div>
+      <div class="zone zone-teal">
+        <div class="zone-label teal">필요한 능력: 탐색 + 판단</div>
+        <p>필요한 것은 더 많은 규칙이 아니라 규칙 밖 탐색을 맡을 판단 주체다.</p>
+      </div>
     </div>
-    <p class="lede" style="margin-top:1.4rem;">단, 에이전트가 필요하다는 것이 <b>"모든 것을 에이전트에 맡긴다"</b>는 뜻은 아니다.</p>
+
+    <div class="bottombar"><div class="inner">기존 코드가 틀린 것이 아니라, 기존 코드가 다루지 못하는 탐색과 판단의 영역이 있다.</div></div>
   </section>
 
-  <section class="slide" data-title="에이전트 개발의 대원칙">
-    <div class="kicker"><span class="n">03</span> · 에이전트 개발의 대원칙</div>
-    <h1>에이전트는 오케스트레이터,<br/>계산과 검증은 항상 <span class="hl">결정론적 tool</span></h1>
-    <p class="lede">이 원칙은 AITOP만의 것이 아니라, Anthropic·OpenAI·Google과 학계가 공통으로 말하는 에이전트 개발의 기본 원칙이다.</p>
-    <table>
-      <tr><th style="width:22%">원칙</th><th>알기 쉬운 설명</th></tr>
-      <tr><td><b>LLM = 판단, tool = 계산</b></td><td class="dim">LLM은 확률적으로 답을 만들어내는 존재라 계산을 직접 시키면 틀릴 수 있다. 계산은 항상 코드·시뮬레이터가 하고, LLM은 "무엇을 계산할지"만 판단한다.</td></tr>
-      <tr><td><b>Workflow vs Agent 구분</b></td><td class="dim">정해진 순서대로만 가면 되는 작업은 워크플로우로 고정하고, 다음에 뭘 할지 미리 알 수 없는 탐색적 작업에만 에이전트의 자율성을 준다.</td></tr>
-      <tr><td><b>Human-in-the-loop</b></td><td class="dim">되돌리기 어렵거나 위험한 결정 앞에는 반드시 사람이 확인하는 지점을 둔다.</td></tr>
-      <tr><td><b>Grounding(근거 접지)</b></td><td class="dim">에이전트의 말은 항상 검증 가능한 계산 결과·데이터에 근거해야 한다.</td></tr>
-      <tr><td><b>재현성·기록</b></td><td class="dim">에이전트가 왜 그렇게 판단했는지 나중에 다시 확인할 수 있어야 한다.</td></tr>
-    </table>
-    <p class="quote">"에이전트가 똑똑해지는 것과, 계산을 에이전트에게 맡기는 것은 다른 문제다."</p>
+  <!-- 3 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">03 &nbsp;DESIGN PRINCIPLE</div><div class="pagenum">3</div></div>
+    <h1>에이전트 개발의 대원칙</h1>
+    <p class="lede">에이전트는 오케스트레이터, 계산과 검증은 결정론적 tool</p>
+
+    <div class="grid">
+      <div class="ncard a-blue"><div class="badge">01</div><h3>LLM = 판단 / tool = 계산</h3><p>LLM은 무엇을 계산할지 판단하고 숫자는 코드와 시뮬레이터가 만든다.</p></div>
+      <div class="ncard a-purple"><div class="badge">02</div><h3>Workflow vs Agent 구분</h3><p>정해진 절차는 workflow, 미정 탐색에는 agent 자율성을 둔다.</p></div>
+      <div class="ncard a-teal"><div class="badge">03</div><h3>Human-in-the-loop</h3><p>투자, 안전, 최종 확정 앞에는 사람의 승인 게이트를 둔다.</p></div>
+      <div class="ncard a-gold"><div class="badge">04</div><h3>Grounding</h3><p>판단과 설명은 계산 결과와 데이터에 연결한다.</p></div>
+      <div class="ncard a-red"><div class="badge">05</div><h3>재현성 · 기록</h3><p>무엇을 보고 어떤 tool을 썼는지 추적 가능한 로그로 남긴다.</p></div>
+    </div>
+
+    <div class="bottombar"><div class="inner">에이전트가 똑똑해지는 것과 계산을 에이전트에게 맡기는 것은 다른 문제다.</div></div>
   </section>
 
-  <section class="slide" data-title="에이전트의 장점을 써야 하는 영역">
-    <div class="kicker"><span class="n">04</span> · 경계 설계 (1/2)</div>
-    <h1>AITOP에서 <span class="hl" style="color:var(--agent)">에이전트</span>가 맡아야 하는 것</h1>
-    <p class="lede">정답이 미리 정해지지 않은 판단과, 사람에게 설명하는 일은 에이전트의 몫이다.</p>
-    <div class="col agent">
-      <h3><span class="dot agent"></span> 에이전트의 장점을 써야 하는 영역</h3>
+  <!-- 4 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">04 &nbsp;AGENT ZONE</div><div class="pagenum">4</div></div>
+    <h1>AITOP에서 <span style="color:var(--c-teal);">에이전트</span>가 맡아야 하는 것</h1>
+    <p class="lede">정답이 미리 정해지지 않은 판단과 사람에게 설명하는 일</p>
+
+    <div class="grid">
+      <div class="ncard a-teal"><div class="badge">01</div><h3>비정형 입력 해석</h3><p>설명서, 도면, 스펙시트에서 설계조건 정리</p></div>
+      <div class="ncard a-teal"><div class="badge">02</div><h3>탐색적 설비 조합 판단</h3><p>비용·탄소·안정성 trade-off에서 후보 제안</p></div>
+      <div class="ncard a-teal"><div class="badge">03</div><h3>결과 설명</h3><p>계산된 숫자를 선택 근거와 검토 언어로 변환</p></div>
+      <div class="ncard a-teal"><div class="badge">04</div><h3>문서 · 보고서 생성</h3><p>도면 설명, 설계보고서, 운전 절차서 작성</p></div>
+      <div class="ncard a-teal"><div class="badge">05</div><h3>예외 · 유사사례 탐색</h3><p>현장 제약의 대안과 과거 설계 참고</p></div>
+    </div>
+
+    <div class="bottombar"><div class="inner">에이전트는 제안한다. 확정하지 않는다.</div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">05 &nbsp;WORKFLOW ZONE</div><div class="pagenum">5</div></div>
+    <h1>AITOP에서 <span style="color:var(--c-gold);">에이전트에게 맡기면 안 되는</span> 것</h1>
+    <p class="lede">안전 · 투자 손실로 이어지는 판단은 규칙과 계산으로 고정한다</p>
+
+    <div class="grid">
+      <div class="ncard a-gold"><div class="badge">01</div><h3>물리 · 경제성 계산</h3><p>열/물질수지, 용량, 성능, CAPEX/OPEX/LCOH</p></div>
+      <div class="ncard a-gold"><div class="badge">02</div><h3>안전 · 법규 판정</h3><p>산업설비 안전기준 충족 여부</p></div>
+      <div class="ncard a-gold"><div class="badge">03</div><h3>후보 통과 / 탈락</h3><p>온도, 용량, 설치면적 등 물리 한계</p></div>
+      <div class="ncard a-gold"><div class="badge">04</div><h3>순위 산정 공식</h3><p>비용, 성능, 탄소를 합치는 고정 수식</p></div>
+      <div class="ncard a-gold"><div class="badge">05</div><h3>데이터 스키마</h3><p>에이전트 간 전달 형식과 validation 상태</p></div>
+      <div class="ncard a-gold"><div class="badge">06</div><h3>승인 · 판단 기록</h3><p>사람 승인 지점과 감사 로그</p></div>
+    </div>
+
+    <div class="bottombar"><div class="inner">workflow는 확정한다. 재량이 없다.</div></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">06 &nbsp;SYSTEM ARCHITECTURE</div><div class="pagenum">6</div></div>
+    <h1>AITOP 구조: 제안과 검증의 순환</h1>
+    <p class="lede">검증을 통과한 제안만 결과로 내보내는 구조</p>
+
+    <div class="flow">
+      <div class="flow-headers">
+        <div class="flow-node agent" style="font-weight:700; color:var(--c-teal); border-color:var(--c-teal);">AGENT: 제안 / 해석</div>
+        <div class="flow-node workflow" style="font-weight:700; color:var(--c-gold); border-color:var(--c-gold);">WORKFLOW: 계산 / 검증 / 승인</div>
+      </div>
+      <div class="flow-node">사용자 요구조건 / 자료</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">설계 조건 확정</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node agent">조합 · 설계안 제안</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node workflow">물리 · 경제성 계산 / 안전판정</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-branch">
+        <div class="flow-node fail">FAIL → 다른 안 제안</div>
+        <div class="flow-node pass">PASS: 설명 · 문서화</div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node workflow">사람 승인 게이트</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node" style="font-weight:700;">근거 있는 설계안 산출</div>
+    </div>
+
+    <div class="bottombar"><div class="inner">FAIL이면 에이전트가 다른 안을 제안하고, PASS만 승인 단계로 이동한다.</div></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">07 &nbsp;BUILD METHOD</div><div class="pagenum">7</div></div>
+    <h1>에이전트 제작 방법</h1>
+    <p class="lede">3개 전문 에이전트 + 모델 독립 실행 계층 + 데이터 계약</p>
+
+    <div class="agentbuild">
+      <div class="ncard a-teal"><div class="badge">Agent 1</div><h3>공정설계 · 경제성</h3><p>열수지, 설비 조합, sizing, CAPEX/OPEX/LCOH</p></div>
+      <div class="ncard a-purple"><div class="badge">Agent 2</div><h3>엔지니어링 문서화</h3><p>PFD/P&amp;ID 초안, 장비 · 라인 · 계장 목록, 설계보고서</p></div>
+      <div class="ncard a-gold"><div class="badge">Agent 3</div><h3>운전 · O&amp;M · 지능형제어</h3><p>운전 시나리오, 제어 철학, MPC 개념안, safety gate</p></div>
+    </div>
+
+    <div class="infopanel">
+      <h4 style="color:var(--c-teal);">모델 독립 실행 계층</h4>
       <ul>
-        <li><b>비정형 입력 해석</b> — 공정 설명서, 도면, 스펙시트처럼 정형화되지 않은 자료에서 설계조건을 정리</li>
-        <li><b>탐색적 설비 조합 판단</b> — 비용·탄소·안정성이 얽힌 상황에서 어떤 조합을 더 파볼 가치가 있는지 제안</li>
-        <li><b>결과 설명</b> — 계산된 숫자를 "왜 이 안이 좋은가"로 풀어 설명</li>
-        <li><b>문서·보고서 생성</b> — 계산 결과를 도면 설명, 보고서, 운전 절차서로 변환</li>
-        <li><b>예외 상황 제안</b> — 정의된 패턴에 없는 현장 제약에 새 대안을 제안 (단, 채택 전 반드시 workflow 검증 통과)</li>
-        <li><b>과거 사례 유사성 판단</b> — 비슷한 과거 설계를 찾아 참고</li>
+        <li>LLM Adapter Interface로 OpenAI/Anthropic/Gemini/로컬 LLM 교체 가능</li>
+        <li>LLM 출력은 JSON/YAML task proposal, 실제 계산 · 검증은 tool/executor 수행</li>
+        <li>Mock adapter로 API key 없이 테스트 재현</li>
       </ul>
     </div>
-    <p class="quote" style="margin-top:1.2rem;">"에이전트는 제안한다. 확정하지 않는다."</p>
-  </section>
-
-  <section class="slide" data-title="명확한 workflow로 고정해야 하는 영역">
-    <div class="kicker"><span class="n">05</span> · 경계 설계 (2/2)</div>
-    <h1>AITOP에서 <span class="hl" style="color:var(--workflow)">에이전트에게 맡기면 안 되는</span> 것</h1>
-    <p class="lede">틀리면 안전·투자 손실로 이어지는 판단은 처음부터 고정된 계산·규칙으로 못박는다.</p>
-    <div class="col workflow">
-      <h3><span class="dot workflow"></span> 명확한 workflow로 고정해야 하는 영역</h3>
+    <div class="infopanel">
+      <h4 style="color:var(--c-gold);">공통 데이터 계약</h4>
       <ul>
-        <li><b>물리·경제성 계산</b> — 열/물질수지, 용량, 성능, CAPEX/OPEX/LCOH — 항상 tool이 계산</li>
-        <li><b>안전·법규 판정</b> — 산업설비 안전기준 충족 여부는 규칙 기반 검증, 에이전트 재량 없음</li>
-        <li><b>후보 통과/탈락 판정</b> — 온도·용량·설치면적 같은 물리적 한계 충족 여부는 사실 판단</li>
-        <li><b>지표 통합 계산</b> — 비용·성능·탄소를 하나의 순위로 합치는 계산 방식 자체는 고정 수식</li>
-        <li><b>에이전트 간 데이터 형식</b> — 무엇을 주고받을지는 항상 정해진 형식(스키마)</li>
-        <li><b>승인 지점</b> — 되돌리기 어렵거나 투자 규모가 큰 결정 앞에서는 반드시 사람이 확인</li>
-        <li><b>판단 기록</b> — 왜 그렇게 판단했는지 로그로 남긴다</li>
+        <li>project_input부터 validation까지 공통 스키마를 단일 기준으로 사용</li>
+        <li><code>project_input → process_design_result → engineering_documents → operation_control_result → validation</code></li>
       </ul>
     </div>
-    <p class="quote" style="margin-top:1.2rem;">"workflow는 확정한다. 재량이 없다."</p>
+
+    <div class="bottombar"><div class="inner">에이전트를 하나 크게 만드는 것이 아니라 역할을 나누고 경계를 데이터 계약으로 고정한다.</div></div>
   </section>
 
-  <section class="slide" data-title="경계가 만드는 큰 그림 구조">
-    <div class="kicker"><span class="n">06</span> · 큰 그림 구조</div>
-    <h1>AITOP 구조 — <span class="hl">제안과 검증의 순환</span></h1>
-    <p class="lede">에이전트가 직접 계산을 말하는 구조가 아니라, 검증을 통과한 제안만 결과로 내놓는 구조다.</p>
-    <div class="flow">[사용자 요구조건 / 자료]
-        ↓  <span class="agent-tag">비정형 입력 해석 — 에이전트</span>
-[설계 조건 확정]
-        ↓
-[<span class="agent-tag">조합·설계안 제안 — 에이전트</span>]
-        ↓
-[<span class="workflow-tag">물리 계산 / 경제성 계산 / 안전판정 — workflow·tool</span>]
-        ↓  (통과 여부)
-   fail → <span class="agent-tag">에이전트가 다른 안 제안</span>
-   pass → <span class="agent-tag">결과 설명·문서화 — 에이전트</span>
-        ↓
-[<span class="workflow-tag">사람의 승인 지점 — workflow</span>]
-        ↓
-[근거 있는 설계안 산출]</div>
-  </section>
+  <!-- 8 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">08 &nbsp;DELIVERABLES</div><div class="pagenum">8</div></div>
+    <h1>예상 결과물 범위와 기능</h1>
+    <p class="lede">답변이 아니라 엔지니어가 검토 · 승인할 수 있는 설계 패키지</p>
 
-  <section class="slide" data-title="개발 로드맵">
-    <div class="kicker"><span class="n">07</span> · 개발 로드맵 (큰 그림)</div>
-    <h1>원칙을 먼저 세우고,<br/><span class="hl">그 위에 능력을 쌓는다</span></h1>
-    <p class="lede">구체적인 구현 절차보다, 어떤 순서로 "신뢰할 수 있는 기반"을 먼저 만드는지가 중요하다.</p>
-    <div class="steps">
-      <div class="step"><div class="num">1</div><div class="txt"><b>신뢰 가능한 workflow</b><span>계산·안전판정 workflow부터 검증 가능하게 구축 — 에이전트 없이도 결과를 신뢰할 수 있는 상태</span></div></div>
-      <div class="step"><div class="num">2</div><div class="txt"><b>판단 영역에 에이전트 결합</b><span>입력 해석, 조합 탐색, 설명·문서화에 에이전트를 결합</span></div></div>
-      <div class="step"><div class="num">3</div><div class="txt"><b>승인·기록 체계 완성</b><span>실제 검토에 쓸 수 있도록 승인·기록·재현성 체계를 완성</span></div></div>
-      <div class="step"><div class="num">4</div><div class="txt"><b>탐색 범위 확장 + 실증 검증</b><span>탐색 범위를 넓히고 실증 사례로 검증</span></div></div>
+    <div class="deliv-grid">
+      <div class="deliv-item">요구조건 정리서</div>
+      <div class="deliv-item">열공급 기술 후보 비교표</div>
+      <div class="deliv-item">열수지/경제성 계산서</div>
+      <div class="deliv-item">PFD/P&amp;ID 초안</div>
+      <div class="deliv-item">설계보고서 초안</div>
+      <div class="deliv-item">운전 · 제어 철학서</div>
+      <div class="deliv-item">O&amp;M · 수명 계획</div>
+      <div class="deliv-item">통합 검토 리포트</div>
     </div>
-    <p class="quote" style="margin-top:1.2rem;">"에이전트 기능을 먼저 만들고 검증을 나중에 붙이는 순서가 아니라, 검증 가능한 기반 위에 에이전트를 올리는 순서로 간다."</p>
+
+    <div class="infopanel">
+      <h4>MVP 기능 범위</h4>
+      <ul class="mvp-list">
+        <li>MVP: 샘플 공정 1개 end-to-end 생성</li>
+        <li>후보 5개 이상 생성 및 성능 · 경제성 · 탄소 기준 ranking</li>
+        <li>대표일/월별 profile 반영, 후속 8760시간 profile 확장</li>
+        <li>5단계 human-in-the-loop 승인 관리</li>
+        <li>대시보드에서 조건, 진행상태, 도면, 경제성, O&amp;M, 안전 결과 확인</li>
+        <li><code>design-deliverable-manifest.json</code>으로 산출물 추적</li>
+      </ul>
+    </div>
+
+    <div class="bottombar"><div class="inner">결과물은 그림 한 장이 아니라 계산 · 근거 · 승인 이력이 함께 붙은 검토 가능한 패키지다.</div></div>
   </section>
 
-  <section class="slide" data-title="기대 효과">
-    <div class="kicker"><span class="n">08</span> · 기대 효과</div>
-    <h1>AITOP이 제공할 <span class="hl">가치</span></h1>
-    <p class="lede">AITOP의 가치는 속도가 아니라, 신뢰할 수 있는 근거를 가진 판단이다.</p>
-    <table>
-      <tr><th style="width:22%">영역</th><th>기대 효과</th></tr>
-      <tr><td><b>탐색 범위</b></td><td class="dim">정해진 패턴을 넘어서는 조합까지 검토할 수 있다</td></tr>
-      <tr><td><b>신뢰성</b></td><td class="dim">계산·안전판정이 항상 검증된 tool을 거치므로 결과를 믿을 수 있다</td></tr>
-      <tr><td><b>설명가능성</b></td><td class="dim">왜 이 설계가 선택됐는지 근거를 함께 제시한다</td></tr>
-      <tr><td><b>책임소재</b></td><td class="dim">사람이 승인한 지점과 근거가 기록으로 남는다</td></tr>
-      <tr><td><b>확장성</b></td><td class="dim">모델이나 규모가 바뀌어도 경계 구조는 그대로 유지된다</td></tr>
-    </table>
-    <p class="final" style="margin-top:2rem;">AITOP의 목표는 에이전트를 <span class="hl">많이 쓰는 것</span>이 아니라,<br/>에이전트를 <span class="hl">써야 할 곳에만 정확히</span> 쓰는 것이다.</p>
-    <div class="refs">
-      <span class="badge agent">AGENT</span> 판단·탐색·설명·문서화 &nbsp;&nbsp; <span class="badge workflow">WORKFLOW</span> 계산·안전판정·승인·기록
+  <!-- 9 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">09 &nbsp;ROADMAP</div><div class="pagenum">9</div></div>
+    <h1>개발 로드맵</h1>
+    <p class="lede">원칙을 먼저 세우고, 그 위에 능력을 쌓는다</p>
+
+    <div class="steps4">
+      <div class="ncard a-blue"><div class="step-n">1단계</div><h3>신뢰 가능한 workflow</h3><p>계산 · 안전판정부터 검증 가능하게 구축</p></div>
+      <div class="ncard a-teal"><div class="step-n">2단계</div><h3>판단 영역에 에이전트 결합</h3><p>입력 해석, 조합 탐색, 설명 · 문서화</p></div>
+      <div class="ncard a-gold"><div class="step-n">3단계</div><h3>승인 · 기록 체계 완성</h3><p>사람 승인, 로그, 재현성 확보</p></div>
+      <div class="ncard a-red"><div class="step-n">4단계</div><h3>탐색 범위 확장 + 실증 검증</h3><p>시나리오 확대와 실제 사례 검증</p></div>
     </div>
+
+    <div class="bottombar"><div class="inner">에이전트 먼저, 검증 나중이 아니라 검증 가능한 기반 위에 에이전트를 올린다.</div></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="topline"><div class="kicker">10 &nbsp;EXPECTED VALUE</div><div class="pagenum">10</div></div>
+    <h1>AITOP이 제공할 가치</h1>
+    <p class="lede">속도보다 중요한 것은 신뢰할 수 있는 판단 근거</p>
+
+    <div class="grid">
+      <div class="ncard a-blue"><div class="badge">01</div><h3>탐색 범위</h3><p>정해진 패턴을 넘어서는 조합까지 검토</p></div>
+      <div class="ncard a-teal"><div class="badge">02</div><h3>신뢰성</h3><p>계산 · 안전판정이 검증된 tool을 통과</p></div>
+      <div class="ncard a-gold"><div class="badge">03</div><h3>설명가능성</h3><p>왜 이 설계가 선택됐는지 근거 제시</p></div>
+      <div class="ncard a-red"><div class="badge">04</div><h3>책임소재</h3><p>사람 승인 지점과 판단 근거 기록</p></div>
+      <div class="ncard a-purple"><div class="badge">05</div><h3>확장성</h3><p>모델이나 규모가 바뀌어도 경계 구조 유지</p></div>
+    </div>
+
+    <p class="final">AITOP의 목표는 <span class="teal">에이전트를 많이 쓰는 것</span>이 아니라<br/>써야 할 곳에만 <span class="gold">정확히 쓰는 것</span>이다.</p>
   </section>
 
 </div>
@@ -277,7 +396,7 @@
   <div class="navbtns">
     <button class="navbtn" id="prev">← 이전</button>
     <button class="navbtn" id="next">다음 →</button>
-    <span class="counter"><span id="cur">1</span> / <span id="total">8</span></span>
+    <span class="counter"><span id="cur">1</span> / <span id="total">10</span></span>
   </div>
   <div class="dots" id="dots"></div>
 </div>
