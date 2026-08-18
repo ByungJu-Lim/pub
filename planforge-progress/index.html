@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PlanForge 진행보고</title>
+<meta name="description" content="R&amp;D PlanForge 파이프라인 개발 진행현황 — 진도율·담당자별 할 일·병목을 정리한 팀 공유용 슬라이드" />
+<style>
+  :root {
+    --bg: #F4F2EC;
+    --surface: #FFFFFF;
+    --surface-soft: #ECE9E0;
+    --ink: #1C2430;
+    --ink-soft: #5B6472;
+    --ink-faint: #8891A0;
+    --line: #DEDAD0;
+    --accent: #1F3A5F;
+    --accent-soft: #2F4E7A;
+    --accent-tint: #E4E9F0;
+    --seal: #B0412E;
+    --seal-tint: #F5E4DF;
+    --good: #3C7A5A;
+    --good-tint: #E1EEE5;
+    --warn: #C1862B;
+    --warn-tint: #F5EAD9;
+    --shadow: 0 1px 2px rgba(28,36,48,.04), 0 8px 24px rgba(28,36,48,.06);
+    --font-head: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --font-body: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13171D;
+      --surface: #1B212A;
+      --surface-soft: #232A34;
+      --ink: #EDEAE1;
+      --ink-soft: #A2AAB6;
+      --ink-faint: #6E7684;
+      --line: #2B323C;
+      --accent: #7EA1CE;
+      --accent-soft: #9CB8DD;
+      --accent-tint: #202C3D;
+      --seal: #E2795F;
+      --seal-tint: #3A2620;
+      --good: #74C09A;
+      --good-tint: #1E3128;
+      --warn: #E5B564;
+      --warn-tint: #362C1B;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13171D;
+    --surface: #1B212A;
+    --surface-soft: #232A34;
+    --ink: #EDEAE1;
+    --ink-soft: #A2AAB6;
+    --ink-faint: #6E7684;
+    --line: #2B323C;
+    --accent: #7EA1CE;
+    --accent-soft: #9CB8DD;
+    --accent-tint: #202C3D;
+    --seal: #E2795F;
+    --seal-tint: #3A2620;
+    --good: #74C09A;
+    --good-tint: #1E3128;
+    --warn: #E5B564;
+    --warn-tint: #362C1B;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .deck {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+  }
+  .slide {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: clamp(28px, 6vw, 72px) clamp(20px, 8vw, 120px);
+    border-bottom: 1px solid var(--line);
+  }
+  .slide-inner { max-width: 980px; width: 100%; margin: 0 auto; }
+  .docket {
+    position: absolute;
+    top: clamp(18px, 3vw, 32px);
+    left: clamp(20px, 8vw, 120px);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 18px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(30px, 4.6vw, 52px);
+    line-height: 1.18;
+    letter-spacing: -.01em;
+    margin: 0 0 18px;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  h2 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(24px, 3.4vw, 36px);
+    line-height: 1.25;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  p.lead {
+    font-size: clamp(16px, 1.7vw, 19px);
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 8px;
+  }
+  .meta-row {
+    display: flex; gap: 18px; flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-top: 28px;
+  }
+  .meta-row span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--seal); display: inline-block; }
+
+  /* nav rail */
+  .rail {
+    position: fixed;
+    right: clamp(10px, 2.4vw, 28px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+  .rail button {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .rail button:hover { transform: scale(1.25); }
+  .rail button.active { background: var(--accent); border-color: var(--accent); transform: scale(1.35); }
+
+  .hint {
+    position: fixed;
+    bottom: 18px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: .04em;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 75%, transparent);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  /* cover */
+  .cover { background: var(--bg); }
+  .cover .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: .35;
+    mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, black 30%, transparent 75%);
+  }
+  .seal-badge {
+    position: absolute;
+    top: clamp(30px, 6vw, 60px);
+    right: clamp(20px, 8vw, 120px);
+    width: 84px; height: 84px;
+    border: 2px solid var(--seal);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(-8deg);
+    color: var(--seal);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    opacity: .85;
+  }
+
+  /* pipeline */
+  .pipeline {
+    display: flex; gap: 0;
+    overflow-x: auto;
+    padding: 28px 2px 18px;
+    margin-top: 8px;
+  }
+  .pipe-step {
+    flex: 0 0 auto;
+    width: 148px;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 8px;
+    padding-right: 22px;
+    position: relative;
+  }
+  .pipe-step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    right: 2px; top: 22px;
+    color: var(--ink-faint);
+    font-size: 15px;
+  }
+  .pipe-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-tint);
+    border-radius: 100px;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pipe-label { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .pipe-note { font-size: 12.5px; color: var(--ink-faint); line-height: 1.4; }
+  .human-flag { color: var(--seal); font-weight: 700; }
+
+  .callout {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 18px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .callout b { color: var(--ink); }
+
+  /* progress headline */
+  .big-num-row {
+    display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap;
+    margin: 6px 0 6px;
+  }
+  .big-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(64px, 11vw, 128px);
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .big-num-sub { font-size: 15px; color: var(--ink-soft); max-width: 32ch; line-height: 1.6; }
+  .evidence {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    margin: 4px 0 26px;
+  }
+
+  .stepper { display: flex; gap: 6px; margin: 22px 0 8px; overflow-x: auto; padding-bottom: 4px; }
+  .step-cell {
+    flex: 1 1 0;
+    min-width: 92px;
+    text-align: center;
+    padding: 12px 6px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .step-cell .m-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .step-cell .m-frac { font-family: var(--font-mono); font-size: 18px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .step-cell .m-bar { height: 4px; border-radius: 2px; background: var(--surface-soft); margin-top: 8px; overflow: hidden; }
+  .step-cell .m-bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+  .step-cell.current { border-color: var(--seal); }
+  .step-cell.current .m-name { color: var(--seal); }
+
+  .person-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
+  .p-row { display: grid; grid-template-columns: 148px 1fr 56px; align-items: center; gap: 14px; }
+  .p-name { font-size: 14px; font-weight: 700; }
+  .p-role { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-faint); margin-top: 2px; }
+  .p-track { height: 10px; border-radius: 6px; background: var(--surface-soft); overflow: hidden; }
+  .p-track > i { display: block; height: 100%; border-radius: 6px; background: var(--accent); width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .p-pct { font-family: var(--font-mono); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+  /* reference proof */
+  .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 24px 0; }
+  .proof-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .proof-card .p-check { color: var(--good); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .proof-card .p-check::before { content: "✓"; width: 18px; height: 18px; border-radius: 50%; background: var(--good-tint); color: var(--good); display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .proof-card .p-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .proof-card .p-label { font-size: 12.5px; color: var(--ink-faint); margin-top: 2px; }
+
+  /* team cards */
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 22px; }
+  .team-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 18px 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .team-card.self { border-color: var(--accent); }
+  .team-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .team-role { font-size: 13px; font-weight: 800; color: var(--accent); font-family: var(--font-mono); }
+  .team-who { font-size: 12px; color: var(--ink-faint); }
+  .team-title { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: -4px; }
+  .team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .team-list li { font-size: 13.5px; line-height: 1.5; padding-left: 14px; position: relative; color: var(--ink); }
+  .team-list li::before { content: "–"; position: absolute; left: 0; color: var(--ink-faint); }
+
+  /* bottleneck */
+  .block-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+  .block-row {
+    display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .block-row.p1 { border-left: 4px solid var(--seal); }
+  .block-row.p2 { border-left: 4px solid var(--warn); }
+  .block-row.p3 { border-left: 4px solid var(--ink-faint); }
+  .block-rank { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--ink-faint); text-align: center; }
+  .block-row.p1 .block-rank { color: var(--seal); }
+  .block-title { font-size: 15.5px; font-weight: 700; }
+  .block-desc { font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+  .block-tag {
+    font-family: var(--font-mono); font-size: 11.5px; padding: 5px 10px; border-radius: 100px;
+    white-space: nowrap; height: fit-content;
+  }
+  .tag-seal { background: var(--seal-tint); color: var(--seal); }
+  .tag-warn { background: var(--warn-tint); color: var(--warn); }
+  .tag-flat { background: var(--surface-soft); color: var(--ink-soft); }
+
+  /* closing */
+  .closing-line {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(22px, 3vw, 30px);
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 20px 0 30px;
+    text-wrap: balance;
+  }
+  .next-box {
+    background: var(--accent-tint);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    max-width: 560px;
+  }
+  .next-box .n-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  .next-box .n-text { font-size: 14.5px; color: var(--ink); line-height: 1.6; }
+  .next-box b { color: var(--accent-soft); }
+
+  @media (max-width: 640px) {
+    .p-row { grid-template-columns: 108px 1fr 44px; gap: 8px; }
+    .block-row { grid-template-columns: 32px 1fr; }
+    .block-tag { grid-column: 2; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <section class="slide cover" id="s1">
+    <div class="grid-bg"></div>
+    <div class="seal-badge">M6<br>제출 단계<br>진입</div>
+    <div class="slide-inner">
+      <p class="eyebrow">R&D PlanForge · 팀 공유 자료</p>
+      <h1>연구계획서 자동화,<br>지금 어디까지 왔나</h1>
+      <p class="lead">연구 브리프 한 번 입력으로 정부 R&D 연구개발계획서(HWPX)를 자동 완성하는 파이프라인 개발 현황입니다. 계획 대비 진행 상황과 남은 병목을 정리했습니다.</p>
+      <div class="meta-row">
+        <span><i class="dot"></i>2026-08-18 업데이트 기준</span>
+        <span>수요일 통합미팅 공유용</span>
+        <span>작성: R1 (틀·통합)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s2">
+    <div class="docket">02 / 07 — 큰 흐름</div>
+    <div class="slide-inner">
+      <p class="eyebrow">무엇을 만들고 있나</p>
+      <h2>브리프 1번 입력 → AI가 8단계를 거쳐 계획서를 완성합니다</h2>
+      <p class="lead">사람이 직접 손대는 지점은 <b style="color:var(--ink)">딱 두 번</b>뿐입니다 — 처음 조건을 입력할 때, 그리고 마지막에 완성본을 확인할 때. 나머지 6단계는 AI 에이전트가 순서대로 자동 처리합니다.</p>
+      <div class="pipeline">
+        <div class="pipe-step"><span class="pipe-num">1</span><span class="pipe-label human-flag">브리프 입력 👤</span><span class="pipe-note">사람이 조건 입력</span></div>
+        <div class="pipe-step"><span class="pipe-num">2</span><span class="pipe-label">양식 매칭</span><span class="pipe-note">대회 양식 구조 분석</span></div>
+        <div class="pipe-step"><span class="pipe-num">3</span><span class="pipe-label">근거 조사</span><span class="pipe-note">수치·출처 정리</span></div>
+        <div class="pipe-step"><span class="pipe-num">4</span><span class="pipe-label">본문 작성</span><span class="pipe-note">0~4장 동시 집필</span></div>
+        <div class="pipe-step"><span class="pipe-num">5</span><span class="pipe-label">예산 산정</span><span class="pipe-note">기관별 예산표 계산</span></div>
+        <div class="pipe-step"><span class="pipe-num">6</span><span class="pipe-label">AI 검토·수정</span><span class="pipe-note">채점 → 결함 수정 반복</span></div>
+        <div class="pipe-step"><span class="pipe-num">7</span><span class="pipe-label human-flag">최종 확인 👤</span><span class="pipe-note">사람이 완성본 컨펌</span></div>
+        <div class="pipe-step" style="padding-right:0"><span class="pipe-num">8</span><span class="pipe-label">한글파일 변환</span><span class="pipe-note">HWPX 자동 조립</span></div>
+      </div>
+      <div class="callout">현재 이 8단계 골격은 <b>전부 구현되어 실제로 끝까지 동작</b>합니다. 지금 팀이 하는 일은 대부분 "품질을 더 다듬는" 단계입니다.</div>
+    </div>
+  </section>
+
+  <section class="slide" id="s3">
+    <div class="docket">03 / 07 — 전체 진도율</div>
+    <div class="slide-inner">
+      <p class="eyebrow">계획 대비 어디까지 왔나</p>
+      <div class="big-num-row">
+        <span class="big-num" data-count="63">0%</span>
+        <span class="big-num-sub">GitHub 마일스톤 보드 기준, 전체 체크포인트의 63%가 완료됐습니다.</span>
+      </div>
+      <p class="evidence">근거: 단계(M0~M6) × 담당자(5인) = 체크포인트 35개 중 22개 완료 — github.com/goodock/Team 마일스톤 보드</p>
+
+      <div class="stepper" id="stepper">
+        <div class="step-cell" data-frac="80"><div class="m-name">M0 규격합의</div><div class="m-frac">4/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell" data-frac="100"><div class="m-name">M1 MVP</div><div class="m-frac">5/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell" data-frac="60"><div class="m-name">M2 HWPX핵심</div><div class="m-frac">3/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell" data-frac="100"><div class="m-name">M3 자율루프</div><div class="m-frac">5/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell" data-frac="60"><div class="m-name">M4 차별기능</div><div class="m-frac">3/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell" data-frac="40"><div class="m-name">M5 품질개선</div><div class="m-frac">2/5</div><div class="m-bar"><i></i></div></div>
+        <div class="step-cell current" data-frac="0"><div class="m-name">M6 제출 ●</div><div class="m-frac">0/5</div><div class="m-bar"><i></i></div></div>
+      </div>
+
+      <div class="person-bars" id="person-bars">
+        <div class="p-row"><div class="p-name">R1<span class="p-role">틀 · 통합 (본인)</span></div><div class="p-track" data-pct="71"><i></i></div><div class="p-pct">71%</div></div>
+        <div class="p-row"><div class="p-name">R2<span class="p-role">화면 UI</span></div><div class="p-track" data-pct="86"><i></i></div><div class="p-pct">86%</div></div>
+        <div class="p-row"><div class="p-name">R3<span class="p-role">본문 집필</span></div><div class="p-track" data-pct="57"><i></i></div><div class="p-pct">57%</div></div>
+        <div class="p-row"><div class="p-name">R4<span class="p-role">한글 변환</span></div><div class="p-track" data-pct="57"><i></i></div><div class="p-pct">57%</div></div>
+        <div class="p-row"><div class="p-name">R5<span class="p-role">조사·검토·예산·영상</span></div><div class="p-track" data-pct="43"><i></i></div><div class="p-pct">43%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s4">
+    <div class="docket">04 / 07 — 참고자료</div>
+    <div class="slide-inner">
+      <p class="eyebrow">지금 결과물로 진짜 계획서가 나올까?</p>
+      <h2>예 — 검토를 통과한 샘플로 실제 한글 파일까지 조립해봤습니다</h2>
+      <p class="lead">확정된 샘플 데이터(검토 84점 통과, 사용자 확인 완료 상태)를 파이프라인 8단계 중 마지막 변환 단계에 그대로 넣어 실행했습니다. 결과물을 이 자료와 함께 첨부합니다.</p>
+      <div class="proof-grid">
+        <div class="proof-card"><div class="p-check">본문 자동 배치</div><div class="p-val">5개 장</div><div class="p-label">0~4장 전부 정상 삽입</div></div>
+        <div class="proof-card"><div class="p-check">표 자동 삽입</div><div class="p-val">7개</div><div class="p-label">KPI·예산·일정 등</div></div>
+        <div class="proof-card"><div class="p-check">그림 자동 삽입</div><div class="p-val">3개</div><div class="p-label">체계도·간트·로드맵</div></div>
+        <div class="proof-card"><div class="p-check">자동 검증</div><div class="p-val">오류 0건</div><div class="p-label">한글 파일 구조 검사 통과</div></div>
+      </div>
+      <div class="callout">⚠️ 이 파일은 <b>데모용 샘플 브리프</b> 기준입니다. 실제 제출용 "완성 디자인 견본"(#148, R4 최우선)은 아직 준비 중이라, 화면 배치·꾸밈은 지금보다 더 다듬어질 예정입니다.</div>
+    </div>
+  </section>
+
+  <section class="slide" id="s5">
+    <div class="docket">05 / 07 — 담당자별 할 일</div>
+    <div class="slide-inner">
+      <p class="eyebrow">누가 무엇을 해야 하나</p>
+      <h2>팀원별 다음 할 일</h2>
+      <div class="team-grid">
+        <div class="team-card self">
+          <div class="team-head"><span class="team-role">R1</span><span class="team-who">틀·통합 (본인)</span></div>
+          <div class="team-title">전체 진행 관리</div>
+          <ul class="team-list">
+            <li>검토 횟수 규칙 PR이 R5 병합을 기다리는 중 — 진행 확인</li>
+            <li>완성 파일 사용자 확인 결과 수령 대기</li>
+            <li>첨부파일 저장 규칙 정하기(R2 업로드 기능과 짝)</li>
+          </ul>
+        </div>
+        <div class="team-card">
+          <div class="team-head"><span class="team-role">R2</span><span class="team-who">화면 UI</span></div>
+          <div class="team-title">입력 화면 개발</div>
+          <ul class="team-list">
+            <li>3주째 멈춘 화면 기능 4개 착수 (연구비 단위 표시·장 선택 등)</li>
+            <li>시연 영상 촬영·편집 준비 (30초판 대본 확정됨)</li>
+          </ul>
+        </div>
+        <div class="team-card">
+          <div class="team-head"><span class="team-role">R3</span><span class="team-who">본문 집필</span></div>
+          <div class="team-title">장별 자동 작성</div>
+          <ul class="team-list">
+            <li>목표 숫자에 조사 근거 붙이기</li>
+            <li>글머리 기호 통일, 주관/참여 관점 문장 다듬기</li>
+          </ul>
+        </div>
+        <div class="team-card">
+          <div class="team-head"><span class="team-role">R4</span><span class="team-who">한글 변환</span></div>
+          <div class="team-title">HWPX 조립</div>
+          <ul class="team-list">
+            <li>⛔ 완성본 미리보기 파일 제작 (최우선, 영상에도 필요)</li>
+            <li>표 정렬 등 남은 서식 다듬기</li>
+          </ul>
+        </div>
+        <div class="team-card">
+          <div class="team-head"><span class="team-role">R5</span><span class="team-who">조사·검토·예산·영상</span></div>
+          <div class="team-title">품질·자원 관리</div>
+          <ul class="team-list">
+            <li>R1이 올린 검토 규칙 PR 병합하기</li>
+            <li>모의채점 시작 (본문이 채워져 이제 가능해짐)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s6">
+    <div class="docket">06 / 07 — 병목</div>
+    <div class="slide-inner">
+      <p class="eyebrow">지금 가장 급한 것</p>
+      <h2>시급한 병목 3가지</h2>
+      <div class="block-list">
+        <div class="block-row p1">
+          <div class="block-rank">1</div>
+          <div><div class="block-title">완성본 미리보기 파일이 없다</div><div class="block-desc">지금 파일은 "계획서"가 아니라 항목 설명서다. 시연 영상에도 이 화면이 필요해 전체 일정을 막고 있다.</div></div>
+          <div class="block-tag tag-seal">담당 R4 · 최우선</div>
+        </div>
+        <div class="block-row p2">
+          <div class="block-rank">2</div>
+          <div><div class="block-title">화면 기능 4개, 3주째 시작 전</div><div class="block-desc">막고 있던 조건은 이미 풀렸다(7/28). 착수만 하면 되는 상태로 3주째 대기 중이다.</div></div>
+          <div class="block-tag tag-warn">담당 R2</div>
+        </div>
+        <div class="block-row p3">
+          <div class="block-rank">3</div>
+          <div><div class="block-title">검토 규칙 개선 PR, 병합 대기</div><div class="block-desc">채점이 애매할 때 최소 2번은 다시 보게 하는 규칙 개선. R1이 완료해 올렸고 R5 병합만 남았다.</div></div>
+          <div class="block-tag tag-flat">담당 R5</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="s7">
+    <div class="docket">07 / 07 — 마무리</div>
+    <div class="slide-inner">
+      <p class="eyebrow">한 줄 요약</p>
+      <p class="closing-line">핵심 기능은 다 만들었습니다. 지금은 "다듬고 확인하는" 마지막 단계입니다.</p>
+      <div class="next-box">
+        <span class="n-dot"></span>
+        <span class="n-text"><b>다음 체크포인트:</b> 수요일 통합미팅에서 위 병목 3가지 진행 상황을 다시 확인합니다.</span>
+      </div>
+      <p class="evidence" style="margin-top:34px">문의: R1(@ByungJu-Lim) · 상세 근거는 각자 docs/progress/R{n}.md와 GitHub 마일스톤 보드 참고</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="rail" id="rail"></div>
+<div class="hint">↑↓ 또는 스크롤로 이동</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const deck = document.getElementById('deck');
+  const rail = document.getElementById('rail');
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'slide ' + (i + 1));
+    b.addEventListener('click', () => s.scrollIntoView({ behavior: 'smooth' }));
+    rail.appendChild(b);
+  });
+  const dots = Array.from(rail.children);
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const idx = slides.indexOf(e.target);
+      if (e.isIntersecting && e.intersectionRatio > 0.55) {
+        dots.forEach((d) => d.classList.remove('active'));
+        dots[idx].classList.add('active');
+      }
+    });
+  }, { root: deck, threshold: [0.55] });
+  slides.forEach((s) => io.observe(s));
+
+  document.addEventListener('keydown', (e) => {
+    const cur = slides.findIndex((s) => {
+      const r = s.getBoundingClientRect();
+      return r.top > -10 && r.top < window.innerHeight * 0.5;
+    });
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      const next = slides[Math.min(slides.length - 1, Math.max(0, cur) + 1)];
+      next && next.scrollIntoView({ behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      const prev = slides[Math.max(0, (cur < 0 ? 0 : cur) - 1)];
+      prev && prev.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  // animate bars/numbers once visible
+  function animateNumber(el, target) {
+    const dur = 900; const start = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + '%';
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  const s3 = document.getElementById('s3');
+  let animated = false;
+  const io2 = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting && !animated) {
+        animated = true;
+        const bn = s3.querySelector('.big-num');
+        animateNumber(bn, parseInt(bn.dataset.count, 10));
+        s3.querySelectorAll('.step-cell').forEach((c) => {
+          c.querySelector('.m-bar > i').style.width = c.dataset.frac + '%';
+        });
+        s3.querySelectorAll('.p-track').forEach((t) => {
+          t.querySelector('i').style.width = t.dataset.pct + '%';
+        });
+      }
+    });
+  }, { threshold: 0.4 });
+  io2.observe(s3);
+})();
+</script>
+</body>
+</html>
